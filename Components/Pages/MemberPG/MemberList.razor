@@ -1,0 +1,117 @@
+﻿@* 
+@page "/admin/members"
+@page "/members"
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using ChurchApp.Data
+@using ChurchApp.Data.Models
+@using static ChurchApp.Data.Models.Records.MemberProfilesRec
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager Navigation
+
+<PageTitle>Member List</PageTitle>
+
+<AuthorizeView Roles="Admin">
+<div class="mb-6 flex items-center justify-between">
+    <h3 class="text-2xl font-bold text-gray-800">Church Directory</h3>
+    <RadzenButton Text="Add Member" Icon="person_add" ButtonStyle="ButtonStyle.Primary" Click=@GoToAddMember />
+</div>
+</AuthorizeView>
+@if (members == null)
+{
+    <div class="flex items-center justify-center py-10">
+        <RadzenProgressBar Value="100" ShiowValue="false" Mode="ProgressBarMode.Indeterminate" class="w-1/2" />
+    </div>
+}
+else
+{
+    <AuthorizeView>
+    <div class="overflow-hidden rounded-lg border border-gray-200 shadow-lg">
+        <RadzenDataGrid Data="@members" TItem="MemberDetails" AllowPaging="true" PageSize="10"
+                        AllowSorting="true" AllowFiltering="true" FilterMode="FilterMode.Simple"
+                        RowSelect="@(args => ViewFullDetails(args.Id))" class="w-full">
+            <Columns>
+                <RadzenDataGridColumn TItem="MemberDetails" Title="Profile" Width="80px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
+                    <Template Context="member">
+                        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-gray-200 text-lg font-bold text-gray-600">
+                            @(member.personalDetails?.FirstName?.FirstOrDefault() ?? '?')
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+                
+                <RadzenDataGridColumn TItem="MemberDetails" Title="Name">
+                    <Template Context="member">
+                        <span class="font-semibold text-gray-800">
+                            @member.personalDetails?.FirstName @member.personalDetails?.LastName
+                        </span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="MemberDetails" Title="Phone" Sortable="false">
+                    <Template Context="member">
+                        <span class="text-gray-600">@member.contactInfo?.Phone</span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="MemberDetails" Title="Status" Width="120px">
+                    <Template Context="member">
+                        @if (member.Status == AccountStatus.Pending)
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Pending" class="text-xs font-bold tracking-wide uppercase" />
+                        }
+                        else if (member.Status == AccountStatus.Confirmed)
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Confirmed" class="text-xs font-bold tracking-wide uppercase" />
+                        }
+                        else
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Suspended" class="text-xs font-bold tracking-wide uppercase" />
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="MemberDetails" Title="Joined" Width="150px">
+                    <Template Context="member">
+                        <span class="text-sm text-gray-500">
+                            @member.personalDetails?.DateJoined.ToString("MMM dd, yyyy")
+                        </span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="MemberDetails" Title="Actions" Width="100px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
+                    <Template Context="member">
+                        @* The click event here handles routing manually if they click the button instead of the row *@
+@*                         <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                      Click=@(args => ViewFullDetails(member.Id)) @onclick:stopPropagation="true" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    </div>
+    </AuthorizeView>
+} *@
+
+@* @code {
+    private List<MemberDetails>? members;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        
+        members = await context.MemberProfiles
+            .OrderByDescending(m => m.Id)
+            .ToListAsync();
+    }
+
+    private void ViewFullDetails(int memberId)
+    {
+        Navigation.NavigateTo($"/admin/members/{memberId}");
+    }
+
+    private void GoToAddMember()
+    {
+        Navigation.NavigateTo("/admin/members/add");
+    }
+} *@

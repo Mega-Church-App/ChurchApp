@@ -1,0 +1,171 @@
+﻿@page "/register"
+
+@inject NavigationManager _navigationManager
+
+<div class="mx-auto mt-8 mb-10 ml-5 max-w-4xl rounded-xl border border-gray-200 bg-white p-8 text-center shadow-lg">
+    <div class="mb-8 border-b border-gray-200 pb-4">
+        <h2 class="text-2xl font-extrabold tracking-tight text-gray-900">CHURCH MEMBERSHIP APPLICATION</h2>
+        <p class="mt-1 text-sm text-gray-500">Please fill out all required details below to complete your profile.</p>
+    </div>
+
+    <EditForm Model="memberDetails" OnValidSubmit="CreateMemberProfile" class="space-y-8">
+        <DataAnnotationsValidator />
+
+        <fieldset>
+            <legend class="mb-4 w-full border-b border-gray-100 pb-2 text-lg font-bold text-gray-800">Personal Details</legend>
+            
+            <div class="grid grid-cols-1 gap-6 pb-2 md:grid-cols-3">
+                <label class="block cursor-pointer text-left">
+                    First Name
+                    <InputText @bind-Value="memberDetails.personalDetails.FirstName" Placeholder="Kwame" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Middle Name
+                    <InputText @bind-Value="memberDetails.personalDetails.MiddleName" Placeholder="Naizer" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Last Name
+                    <InputText @bind-Value="memberDetails.personalDetails.LastName" Placeholder="Nkrumah" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 gap-6 pb-2 md:grid-cols-3">
+                <label class="block cursor-pointer text-left">
+                    Gender
+                    <InputSelect @bind-Value="memberDetails.personalDetails.Gender" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                        <option value="" disabled selected>Choose an Option</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </InputSelect>
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Date of Birth
+                    <InputDate @bind-Value="memberDetails.personalDetails.DateOfBirth" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Nationality
+                    <InputText @bind-Value="memberDetails.personalDetails.Nationality" Placeholder="Ghanaian" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 gap-6 pb-2 md:grid-cols-2">
+                <label class="block cursor-pointer text-left">
+                    Marital Status
+                    <InputSelect @bind-Value="memberDetails.personalDetails.MaritalStatus" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                        <option value="" disabled selected>Choose an option</option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Widowed">Widowed</option>
+                    </InputSelect>
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    City/Town (Residence)
+                    <InputText @bind-Value="memberDetails.contactInfo.Location" Placeholder="Kwabenya" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="mb-4 w-full border-b border-gray-100 pb-2 text-lg font-bold text-gray-800">Contact Information</legend>
+            <div class="grid grid-cols-1 gap-6 pb-2 md:grid-cols-3">
+                <label class="block cursor-pointer text-left">
+                    Phone Number
+                    <InputText @bind-Value="memberDetails.contactInfo.Phone" Placeholder="0241234567" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Email
+                    <InputText @bind-Value="memberDetails.contactInfo.Email" Placeholder="example@email.com" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Postal Address
+                    <InputText @bind-Value="memberDetails.contactInfo.PostalAddress" Placeholder="P.O Box..." class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="mb-4 w-full border-b border-gray-100 pb-2 text-lg font-bold text-gray-800">Emergency Contact</legend>
+            <div class="grid grid-cols-1 gap-6 pb-2 md:grid-cols-3">
+                <label class="block cursor-pointer text-left">
+                    Contact Name
+                    <InputText @bind-Value="memberDetails.emergencyContactInfo.EmergencyContactName" Placeholder="Corlenius" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Relationship
+                    <InputText @bind-Value="memberDetails.emergencyContactInfo.EmergencyContactRelationship" Placeholder="Father" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Emergency Phone
+                    <InputText @bind-Value="memberDetails.emergencyContactInfo.EmergencyContactPhone" Placeholder="020..." class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="mb-4 w-full border-b border-gray-100 pb-2 text-lg font-bold text-gray-800">Church Background</legend>
+            <div class="grid grid-cols-1 gap-6 pb-2 md:grid-cols-2">
+                <label class="block cursor-pointer text-left">
+                    Previous Church Name
+                    <InputText @bind-Value="memberDetails.churchBackground.PreviousChurchName" Placeholder="Assemblies of God" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+
+                <label class="block cursor-pointer text-left">
+                    Reason for Leaving
+                    <InputText @bind-Value="memberDetails.churchBackground.ReasonForLeaving" Placeholder="Relocated..." class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="mb-4 w-full border-b border-gray-100 pb-2 text-lg font-bold text-gray-800">Departments In DestinyLine</legend>
+            <div class="w-full pb-2 md:w-1/2">
+                <label class="block cursor-pointer text-left">
+                    <span class="mb-1 block text-sm font-semibold text-gray-700">Which department do you want to join?</span>
+                    <span class="mb-3 block text-xs text-gray-500">Available: Welfare, Music, Drama, Media, etc.</span>
+                    <InputSelect @bind-Value="memberDetails.departmentInfo.InterestedDepartments" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                        <option value="" disabled selected>Choose a department</option>
+                        <option value="Media">Media</option>
+                        <option value="Choir">Choir</option>
+                        <option value="Welfare">Welfare</option>
+                        <option value="Destiny Stars">Drama</option>
+                    </InputSelect>
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="mt-10 flex justify-end border-t border-gray-200 pt-6">
+            <div class="mt-2 flex justify-end">
+                <RadzenButton ButtonType="ButtonType.Submit" Text="Submit Application" ButtonStyle="ButtonStyle.Primary" IsBusy="@isProcessing" />
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    public bool isProcessing { get; set; }
+
+    private MemberProfile memberDetails = new MemberProfile
+    {
+        personalDetails = new PersonalDetails(),
+        contactInfo = new ContactInfo(),
+        emergencyContactInfo = new EmergencyContactInfo(),
+        baptismInfo = new BaptismInfo(),
+        departmentInfo = new DepartmentInfo(),
+        churchBackground = new ChurchBackground()
+    };
+
+    private async Task CreateMemberProfile()
+    {
+        isProcessing = true;
+    }
+}

@@ -1,0 +1,445 @@
+﻿@page "/attendance-charts"
+@using ChurchApp.Data.Models
+@using ChurchApp.Repository.IRepository
+@using Radzen.Blazor
+
+@inject IAttendanceRecordRepo attendance
+
+<div class="mx-auto max-w-7xl p-6">
+    <div class="mb-8 flex flex-col justify-between md:flex-row md:items-center">
+        <div class="mb-4 md:mb-0">
+            <h1 class="text-3xl font-extrabold tracking-tight text-gray-900">Attendance Analytics</h1>
+            <p class="mt-1 text-sm text-gray-500">Historical overview of DestinyLine attendance trends.</p>
+        </div>
+        
+        <div class="flex items-center space-x-3 rounded-lg border border-gray-200 bg-white p-2 shadow-sm">
+            <RadzenDatePicker @bind-Value="startDate" DateFormat="d" class="w-36 border-none bg-transparent text-sm focus:ring-0" Placeholder="Start Date" />
+            <span class="text-gray-400">-</span>
+            <RadzenDatePicker @bind-Value="endDate" DateFormat="d" class="w-36 border-none bg-transparent text-sm focus:ring-0" Placeholder="End Date" />
+            
+            <button class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium shadow-sm text-shadow-orange-400 hover:bg-blue-700" @onclick="ApplyDateFilter">
+                Apply
+            </button>
+            <button class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50" @onclick="ClearFilters">
+                Clear
+            </button>
+        </div>
+    </div>
+
+    @if (isProcessing)
+    {
+        <div class="flex h-[400px] w-full items-center justify-center">
+            <img src="./images/loading.gif" alt="The Page is Loading..." />
+        </div>
+    }
+    else
+    {
+        <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+            <div class="rounded-xl border border-l-4 border-gray-200 border-l-blue-500 bg-white p-6 shadow-sm">
+                <p class="text-sm font-medium text-gray-500">Total Check-ins</p>
+                <h3 class="mt-2 text-3xl font-bold text-gray-900">@totalRecords</h3>
+            </div>
+            
+            <div class="rounded-xl border border-l-4 border-gray-200 border-l-green-500 bg-white p-6 shadow-sm">
+                <p class="text-sm font-medium text-gray-500">First Timers</p>
+                <h3 class="mt-2 text-3xl font-bold text-gray-900">@firstTimerCount</h3>
+            </div>
+            
+            <div class="rounded-xl border border-l-4 border-gray-200 border-l-purple-500 bg-white p-6 shadow-sm">
+                <p class="text-sm font-medium text-gray-500">Regular Attendees</p>
+                <h3 class="mt-2 text-3xl font-bold text-gray-900">@(totalRecords - firstTimerCount)</h3>
+            </div>
+        </div>
+
+        <div class="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h3 class="mb-4 text-lg font-bold text-gray-800">Filtered Check-In Records</h3>
+            
+            <RadzenDataGrid Data="@displayedRecords" TItem="AttendanceRecord"
+                            AllowPaging="true" PageSize="10"
+                            AllowSorting="true" class="border border-gray-100">
+                <Columns>
+                    <RadzenDataGridColumn TItem="AttendanceRecord" Property="FullName" Title="Full Name" />
+                    
+                    <RadzenDataGridColumn TItem="AttendanceRecord" Property="Phone" Title="Phone Number" />
+                    
+                    <RadzenDataGridColumn TItem="AttendanceRecord" Property="Location" Title="Location" />
+                    
+                    <RadzenDataGridColumn TItem="AttendanceRecord" Property="TimeScanned" Title="Time Logged">
+                        <Template Context="data">
+                            @data.TimeScanned.ToString("dd MMM yyyy, hh:mm tt")
+                        </Template>
+                    </RadzenDataGridColumn>
+                    
+                    <RadzenDataGridColumn TItem="AttendanceRecord" Property="IsFirstTimer" Title="First Timer" Width="120px">
+                        <Template Context="data">
+                            @if (data.IsFirstTimer)
+                            {
+                                <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">No</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
+                <h3 class="mb-6 text-lg font-bold text-gray-800">Monthly Attendance Trend</h3>
+                <RadzenChart>
+                    <RadzenLineSeries Smooth="true" Data="@monthlyAttendance" CategoryProperty="Category" Title="Total Attendees" ValueProperty="Value">
+                        <RadzenMarkers MarkerType="MarkerType.Circle" />
+                    </RadzenLineSeries>
+                    <RadzenCategoryAxis Padding="20" />
+                    <RadzenValueAxis>
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                    <RadzenChartTooltipOptions Shared="true" />
+                </RadzenChart>
+            </div>
+
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <h3 class="mb-6 text-lg font-bold text-gray-800">Visitor Ratio</h3>
+                <RadzenChart>
+                    <RadzenDonutSeries Data="@visitorStats" CategoryProperty="Category" ValueProperty="Value" Title="Attendees">
+                        <TitleTemplate>
+                            <div class="text-center">
+                                <span class="block text-2xl font-bold text-gray-800">@totalRecords</span>
+                                <span class="block text-xs tracking-wide text-gray-500 uppercase">Total</span>
+                            </div>
+                        </TitleTemplate>
+                    </RadzenDonutSeries>
+                    <RadzenLegend Position="LegendPosition.Bottom" />
+                </RadzenChart>
+            </div>
+
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-3">
+                <h3 class="mb-6 text-lg font-bold text-gray-800">Top 5 Member Locations</h3>
+                <RadzenChart>
+                    <RadzenColumnSeries Data="@locationStats" CategoryProperty="Category" Title="Attendees" ValueProperty="Value" Fill="#3b82f6" />
+                    <RadzenColumnOptions Radius="5" />
+                    <RadzenCategoryAxis />
+                    <RadzenValueAxis>
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                </RadzenChart>
+            </div>
+
+        </div>
+        
+    }
+</div>
+
+@code {
+    private bool isProcessing = true;
+    
+    // KPI Data
+    private int totalRecords = 0;
+    private int firstTimerCount = 0;
+
+    // Filter Dates
+    private DateTime? startDate;
+    private DateTime? endDate;
+
+    // Chart Data
+    private List<ChartDataItem> monthlyAttendance = new();
+    private List<ChartDataItem> visitorStats = new();
+    private List<ChartDataItem> locationStats = new();
+
+    //DB State
+    private List<AttendanceRecord> _allHistoricalData = new();
+    private List<AttendanceRecord> displayedRecords = new(); //Filtered Data
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Fetch all data once on load
+        _allHistoricalData = await attendance.GetHistoricalAttendance();
+        
+        // Initial render without filters
+        displayedRecords = _allHistoricalData.ToList();
+        ProcessChartData(_allHistoricalData);
+        isProcessing = false;
+    }
+
+    private void ApplyDateFilter()
+    {
+        // 1. Start with the complete, unfiltered historical dataset
+        var filteredRecords = _allHistoricalData.AsEnumerable();
+
+        // 2. Apply Start Date Filter (if the user selected one)
+        if (startDate.HasValue)
+        {
+            filteredRecords = filteredRecords.Where(r => r.TimeScanned.Date >= startDate.Value.Date);
+        }
+
+        // 3. Apply End Date Filter (accounting for the Midnight Bug)
+        if (endDate.HasValue)
+        {
+            // We use .Date.AddDays(1) and '<' to guarantee we capture
+            // every single check-in up until 11:59:59 PM of the selected end date.
+            filteredRecords = filteredRecords.Where(r => r.TimeScanned < endDate.Value.Date.AddDays(1));
+        }
+
+        // 4. Recalculate the charts using the newly filtered list
+        displayedRecords = filteredRecords.ToList();
+        ProcessChartData(filteredRecords.ToList());
+        
+        // 5. Force Blazor to redraw the UI
+        StateHasChanged();
+    }
+
+    private void ClearFilters()
+    {
+        // Reset the date pickers
+        startDate = null;
+        endDate = null;
+        
+        // Feed the original, massive dataset back into the charts
+        displayedRecords = _allHistoricalData.ToList();
+        ProcessChartData(_allHistoricalData);
+        StateHasChanged();
+    }
+
+    private void ProcessChartData(List<AttendanceRecord> records)
+    {
+        totalRecords = records.Count;
+        firstTimerCount = records.Count(r => r.IsFirstTimer);
+
+        bool isShortDateRange = startDate.HasValue && endDate.HasValue && (endDate.Value - startDate.Value).TotalDays <= 60;
+
+        if (isShortDateRange)
+        {
+            monthlyAttendance = records
+                .GroupBy(r => r.TimeScanned.Date)
+                .OrderBy(g => g.Key)
+                .Select(g => new ChartDataItem { Category = g.Key.ToString("dd MMM"), Value = g.Count() })
+                .ToList();
+        }
+        else
+        {
+            monthlyAttendance = records
+                .GroupBy(r => new { r.TimeScanned.Year, r.TimeScanned.Month })
+                .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+                .Select(g => new ChartDataItem { Category = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yy"), Value = g.Count() })
+                .ToList();
+        }
+
+        visitorStats = records
+            .GroupBy(r => r.IsFirstTimer)
+            .Select(g => new ChartDataItem { Category = g.Key ? "First Timers" : "Regulars", Value = g.Count() })
+            .ToList();
+
+        locationStats = records
+            .Where(r => !string.IsNullOrWhiteSpace(r.Location))
+            .GroupBy(r => r.Location.Trim().ToUpper())
+            .Select(g => new ChartDataItem { Category = g.First().Location, Value = g.Count() })
+            .OrderByDescending(c => c.Value)
+            .Take(5)
+            .ToList();
+    }
+
+    public class ChartDataItem
+    {
+        public string Category { get; set; } = string.Empty;
+        public double Value { get; set; }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @page "/attendance-charts"
+@using ChurchApp.Data.Models
+@using ChurchApp.Repository.IRepository
+@using Radzen.Blazor
+
+@inject IAttendanceRecordRepo attendance
+
+<div class="mx-auto max-w-7xl p-6">
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-gray-900">Attendance Analytics</h1>
+        <p class="text-gray-500">Historical overview of DestinyLine attendance.</p>
+    </div>
+
+    @if (isProcessing)
+    {
+        <div class="flex min-h-screen items-center justify-center">
+            <img src="./images/loading.gif" alt="The Page is Loading..." />
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+            
+            <!-- 1. Attendance Over Time (Line Chart) -->
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:col-span-2">
+                <h3 class="mb-4 text-lg font-bold text-gray-700">Monthly Attendance Trend</h3>
+                <RadzenChart>
+                    <RadzenLineSeries Smooth="true" Data="@monthlyAttendance" CategoryProperty="Category" Title="Total Attendees" ValueProperty="Value">
+                        <RadzenMarkers MarkerType="MarkerType.Circle" />
+                    </RadzenLineSeries>
+                    <RadzenCategoryAxis Padding="20" />
+                    <RadzenValueAxis>
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                    <RadzenTooltipOptions Shared="true" />
+                </RadzenChart>
+            </div>
+
+            <!-- 2. First Timers vs Regulars (Donut Chart) -->
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <h3 class="mb-4 text-lg font-bold text-gray-700">Visitor Ratio</h3>
+                <RadzenChart>
+                    <RadzenDonutSeries Data="@visitorStats" CategoryProperty="Category" ValueProperty="Value" Title="Attendees">
+                        <TitleTemplate>
+                            <div class="text-center">
+                                <span style="font-size: 1.2rem; font-weight: bold;">@totalRecords</span><br />
+                                <span style="font-size: 0.8rem; color: gray;">Total</span>
+                            </div>
+                        </TitleTemplate>
+                    </RadzenDonutSeries>
+                    <RadzenLegend Position="LegendPosition.Bottom" />
+                </RadzenChart>
+            </div>
+
+            <!-- 3. Top Locations (Bar Chart) -->
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <h3 class="mb-4 text-lg font-bold text-gray-700">Top 5 Member Locations</h3>
+                <RadzenChart>
+                    <RadzenColumnSeries Data="@locationStats" CategoryProperty="Category" Title="Attendees" ValueProperty="Value" />
+                    <RadzenColumnOptions Radius="5" />
+                    <RadzenCategoryAxis />
+                    <RadzenValueAxis>
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                </RadzenChart>
+            </div>
+
+        </div>
+    }
+</div>
+
+@code {
+    private bool isProcessing = true;
+    private int totalRecords = 0;
+
+    // Data lists for the Radzen charts
+    private List<ChartDataItem> monthlyAttendance = new();
+    private List<ChartDataItem> visitorStats = new();
+    private List<ChartDataItem> locationStats = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. Fetch the raw historical data from Entity Framework
+        var allRecords = await attendance.GetHistoricalAttendance();
+        totalRecords = allRecords.Count;
+
+        if (allRecords.Any())
+        {
+            ProcessChartData(allRecords);
+        }
+
+        isProcessing = false;
+    }
+
+    private void ProcessChartData(List<AttendanceRecord> records)
+    {
+        // 1. Group by Month/Year for the Line Chart
+        monthlyAttendance = records
+            .GroupBy(r => new { r.TimeScanned.Year, r.TimeScanned.Month })
+            .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+            .Select(g => new ChartDataItem
+            {
+                Category = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yy"), // e.g., "Apr 26"
+                Value = g.Count()
+            })
+            .ToList();
+
+        // 2. Group by First Timer boolean for the Donut Chart
+        visitorStats = records
+            .GroupBy(r => r.IsFirstTimer)
+            .Select(g => new ChartDataItem
+            {
+                Category = g.Key ? "First Timers" : "Regulars",
+                Value = g.Count()
+            })
+            .ToList();
+
+        // 3. Group by Location and grab the Top 5 for the Bar Chart
+        locationStats = records
+            .Where(r => !string.IsNullOrWhiteSpace(r.Location))
+            .GroupBy(r => r.Location.Trim().ToUpper()) // Trim & uppercase to avoid "Lapaz" and "lapaz " splitting
+            .Select(g => new ChartDataItem
+            {
+                Category = g.First().Location, // Keep original casing for display
+                Value = g.Count()
+            })
+            .OrderByDescending(c => c.Value)
+            .Take(5)
+            .ToList();
+    }
+
+    // Simple DTO class to shape the data exactly how Radzen expects it
+    public class ChartDataItem
+    {
+        public string Category { get; set; } = string.Empty;
+        public double Value { get; set; }
+    }
+} *@

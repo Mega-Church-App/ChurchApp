@@ -1,0 +1,147 @@
+﻿@page "/attendance"
+@using ChurchApp.Data.Models
+@using ChurchApp.Services
+@using ChurchApp.Services.Extensions
+@using static ChurchApp.Data.Models.Records.MemberProfilesRec
+
+@inject IAttendanceRecordRepo attendance
+@inject IJSRuntime _js
+
+@if (isProcessing)
+{
+    <div class="flex h-[400px] w-full items-center justify-center">
+        <img src="./images/loading.gif" alt="The Page is Loading..." />
+    </div>
+}
+else
+{
+    
+    <nav class="attendance-nav">
+        <h1>Service Attendance (@(Attendees?.Count ?? 0))</h1>
+    </nav>
+
+    <main class="attendance-mdiv">
+    
+        <section class="attendance-form-group">
+            <EditForm Model="@CurrentAttendee" OnValidSubmit="HandleSubmit" FormName="attendanceForm">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="attendance-form-div">
+                    <div>
+                        <label>
+                            FullName:
+                            <InputText @bind-Value="CurrentAttendee.FullName" class="form-control" placeholder="Daniel David" required />
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>
+                            Phone Number:
+                            <InputText @bind-Value="CurrentAttendee.Phone" class="form-control" placeholder="0123456789" required />
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>
+                            Location:
+                            <InputText @bind-Value="CurrentAttendee.Location" class="form-control" placeholder="Lapaz" required />
+                        </label>
+                    </div>
+                    <div>
+                        <label>
+                            Is this your First time here?:
+                            <InputCheckbox @bind-Value="CurrentAttendee.IsFirstTimer" class="form-control" />
+                        </label>
+                    </div>
+
+                    <div>
+                        <button class="attendance-submit-btn" type="submit">
+                            SAVE INPUT
+                        </button>
+                    </div>
+                </div>
+            </EditForm>
+        </section>
+
+        <section>
+            <table class="attendance-table">
+                <thead>
+                    <tr class="attendance-tr">
+                        <th class="attendance-th">Full Name</th>
+                        <th class="attendance-th">Phone Number</th>
+                        <th class="attendance-th">Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Attendees != null)
+                    {
+                        @foreach (var entry in Attendees)
+                        {
+                            <tr class="@(entry.IsFirstTimer ? "first-timer-row" : "")">
+                                <td class="attendance-td" ;"><strong>@entry.FullName</strong></td>
+                                <td class="attendance-td" ;">@entry.Phone</td>
+                                <td class="attendance-td" ;">@entry.Location</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </section>
+    </main>
+}
+
+@code {
+    private AttendanceRecord CurrentAttendee = new AttendanceRecord();
+    private List<AttendanceRecord> Attendees = new List<AttendanceRecord>();
+    public bool isProcessing { get; set; } = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAttendees();
+    }
+
+    private async Task LoadAttendees()
+    {
+        Attendees = await attendance.GetTodayAttendance();
+    }
+
+    private async Task HandleSubmit()
+    {
+        isProcessing = true;
+
+        try
+        {
+            // 1. Check for Duplicates
+            if (Attendees.Any(a => a.Phone == CurrentAttendee.Phone))
+            {
+                await _js.ToastrError("This phone number has already checked in!");
+                return;
+            }
+
+            CurrentAttendee.TimeScanned = DateTime.UtcNow;
+            CurrentAttendee.ServiceId = 101;
+            if (!CurrentAttendee.IsFirstTimer)
+            {
+                await attendance.SaveAttendance(CurrentAttendee);
+                await _js.ToastrSuccess($"Welcome to <span>DestinyLine</span>, {CurrentAttendee.FullName}🎉!");
+            }
+            else
+            {
+                await attendance.SaveAttendance(CurrentAttendee);
+                await _js.ToastrSuccess($"🥳🙌🎉Welcome to <span>DestinyLine</span>, {CurrentAttendee.FullName}🥳🙌🎉!");
+            }
+
+            // 3. Reset and Refresh
+            CurrentAttendee = new AttendanceRecord();
+            await LoadAttendees();
+            StateHasChanged();
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    
+
+}

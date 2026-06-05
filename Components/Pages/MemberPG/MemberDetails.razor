@@ -1,0 +1,269 @@
+﻿@* @page "/register" *@
+
+@inject NavigationManager _navigationManager
+
+
+@* @page "/register/personal-details"
+@using ChurchApp.Utility
+
+@inject NavigationManager _navigationManager
+
+
+<div style="background-color: white; border: 1px solid #BDC3C7; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+    <h4 style="font-weight: bold; text-decoration: underline; margin-bottom: 15px;">PERSONAL INFORMATION</h4>
+ 
+    <EditForm Model="memberProfiles" OnValidSubmit="CreateMemberProfile">
+        <RadzenLabel style="font-weight: bold;">
+            Date:
+            <RadzenDatePicker class="form-control" @bind-Value="memberProfiles.Date"></RadzenDatePicker>
+        </RadzenLabel>
+        
+            <Steps>
+                <RadzenStepsItem Text="Personal Details">
+                    <RadzenLabel>First Name</RadzenLabel>
+                    <RadzenTextBox @bind-Value="memberProfile.personalDetails.FirstName" />
+                    <RadzenLabel>First Name</RadzenLabel>
+                    <RadzenTextBox type="text" class="form-control" @bind-Value="memberProfiles" placeholder="Kwame" style="margin-bottom: 10px;" />
+
+                    <RadzenLabel>Middle Name</RadzenLabel>
+                    <RadzenTextBox type="text" class="form-control" placeholder="Naizer" style="margin-bottom: 10px;" />
+
+                    <RadzenLabel>Last Name</RadzenLabel>
+                    <RadzenTextBox type="text" class="form-control" placeholder="Nkrumah" style="margin-bottom: 15px;" />
+
+                    <RadzenLabel>Gender</RadzenLabel>
+                    <RadzenDropDown class="form-select" style="margin-bottom: 15px;">
+                        <RadzenDropDownItem Text="-- Select --" Value="0" Disabled="true" />
+                        @foreach (var gender in Gender)
+                        {
+                            <option value="">@gender.</option>
+                        }
+                        <RadzenDropDownItem Text="Female" Value="Female" />
+                    </RadzenDropDown>
+                </RadzenLabel>
+                <RadzenLabel>Date of Birth:</RadzenLabel>
+                <RadzenDatePicker class="form-control" style="margin-bottom: 15px;" />
+                <RadzenLabel>
+                    Nationality
+                    <RadzenTextBox class="form-control" placeholder="Ghanaian" style="margin-bottom: 15px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Marital Status
+                    <RadzenDropDown class="form-select" style="margin-bottom: 15px;">
+                        <RadzenDropDownItem Text="-- Select --" Value="0" Disabled="true" />
+                        <RadzenDropDownItem Text="Single" Value="Single" />
+                        <RadzenDropDownItem Text="Married" Value="Married" />
+                        <RadzenDropDownItem Text="Divorced" Value="Divorced" />
+                        <RadzenDropDownItem Text="Widowed" Value="Widowed" />
+                    </RadzenDropDown>
+                </RadzenLabel>
+                <RadzenLabel>
+                    No of children
+                    <RadzenTextBox type="number" class="form-control" placeholder="3" style="margin-bottom: 15px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Occupation
+                    <RadzenTextBox type="text" class="form-control" placeholder="Bank Manager" style="margin-bottom: 15px;" />
+                </RadzenLabel>
+
+                <RadzenLabel>
+                    Are you a student?
+                    <RadzenDropDown class="form-select" style="margin-bottom: 15px;">
+                        <RadzenDropDownItem Text="-- Select --" Value="0" Disabled="true" />
+                        <RadzenDropDownItem Text="Yes" Value="Yes" />
+                        <RadzenDropDownItem Text="No" Value="No" />
+                    </RadzenDropDown>
+                </RadzenLabel>
+                <RadzenLabel>
+                    If yes, which school?
+                    <RadzenTextBox type="text" class="form-control" placeholder="University of Ghana, Legon" style="margin-bottom: 20px;" />
+                </RadzenLabel>
+
+                <h5 style="font-weight: bold;">Residence Details</h5>
+                <RadzenLabel>
+                    Where do you live? (City/Town)
+                    <RadzenTextBox type="text" class="form-control" placeholder="Kwabenya" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Street Name
+                    <RadzenTextBox type="text" class="form-control" placeholder="Volco main street, GH-1234-5678" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    House No.
+                    <RadzenTextBox type="text" class="form-control" placeholder="GA-1234-5678" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+            </RadzenStepsItem>
+
+            <RadzenStepsItem Text="Contact Info">
+                <RadzenLabel>Phone Number</RadzenLabel>
+                <RadzenTextBox @bind-Value="memberProfile.contactInfo.Phone" />
+                <RadzenLabel>
+                    Telephone number
+                    <RadzenTextBox type="tel" class="form-control" placeholder="0123456789" @bind-Value="memberProfiles.contactInfo.Phone" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Email
+                    <RadzenTextBox type="email" class="form-control" placeholder="example@email.com" @bind-Value="memberProfiles.contactInfo.Email" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Postal Address
+                    <RadzenTextBox type="text" class="form-control" placeholder="02330" @bind-Value="memberProfiles.contactInfo.PostalAddress" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+            </RadzenStepsItem>
+
+            <RadzenStepsItem Text="Emergency Contact Info">
+                <RadzenLabel>Phone Number</RadzenLabel>
+                <RadzenTextBox @bind-Value="memberProfile.contactInfo.Phone" />
+                <RadzenLabel>
+                    Who do we call in case of an emergency?
+                    <RadzenTextBox type="text" class="form-control" placeholder="Corlenius" @bind="memberProfiles.emergencyContactInfo.EmergencyContactName" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Relationship to correspondence
+                    <input type="text" class="form-control" placeholder="Father" @bind="memberProfiles.emergencyContactInfo.EmergencyContactRelationship" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Telephone number
+                    <RadzenTextBox type="tel" class="form-control" placeholder="0123456789" @bind="memberProfiles.emergencyContactInfo.EmergencyContactPhone" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+            </RadzenStepsItem>
+
+            <RadzenStepsItem Text="Church Background Info">
+                <RadzenLabel>Phone Number</RadzenLabel>
+                <RadzenTextBox @bind-Value="memberProfile.contactInfo.Phone" />
+                <RadzenLabel>
+                    Which Church did you previously attend?
+                    <RadzenTextBox type="text" class="form-control" placeholder="Assemblies of God" @bind="memberProfiles.churchBackground.PreviousChurchName" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Location
+                    <RadzenTextBox type="text" class="form-control" placeholder="Kasoa/Kakraba Down" @bind="memberProfiles.churchBackground.PreviousChurchLocation" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    What is the name of the Head-Pastor
+                    <RadzenTextBox type="text" class="form-control" placeholder="eg. Pastor..." @bind="memberProfiles.churchBackground.PreviousChurchHeadPastor" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    What role did you play?
+                    <RadzenTextBox type="text" class="form-control" placeholder="I worked as a coordinator during evangelism" @bind="memberProfiles.churchBackground.PreviousRole" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    What was your reason for leaving?
+                    <RadzenTextBox type="text" class="form-control" placeholder="I moved to a new location to live" @bind="memberProfiles.churchBackground.ReasonForLeaving" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+            </RadzenStepsItem>
+
+            <RadzenStepsItem Text="Baptism Info">
+                <RadzenLabel>Phone Number</RadzenLabel>
+                <RadzenTextBox @bind-Value="memberProfile.contactInfo.Phone" />
+                <RadzenLabel>
+                    Have you been baptized before?
+                    <RadzenDropDown class="form-select" @bind="memberProfiles.baptismInfo.IsBaptized" style="margin-bottom: 10px;">
+                        <RadzenDropDownItem value="">-- Select --</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Yes">Yes</RadzenDropDownItem>
+                        <RadzenDropDownItem value="No">No</RadzenDropDownItem>
+                    </RadzenDropDown>
+                </RadzenLabel>
+                <RadzenLabel>
+                    If Yes, What church?
+                    <RadzenTextBox type="text" class="form-control" placeholder="Light House Chapel" @bind="memberProfiles.baptismInfo.Church" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    Which year were you baptized?
+                    <RadzenTextBox type="number" class="form-control" placeholder="2000" maxlength="4" @bind="memberProfiles.baptismInfo.Year" style="margin-bottom: 10px;" />
+                </RadzenLabel>
+                <RadzenLabel>
+                    If no, do you wish to be baptized?
+                    <RadzenDropDown class="form-select" @bind="memberProfiles.baptismInfo.Baptize" style="margin-bottom: 10px;">
+                        <RadzenDropDownItem value="">-- Select --</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Yes">Yes</RadzenDropDownItem>
+                        <RadzenDropDownItem value="No">No</RadzenDropDownItem>
+                    </RadzenDropDown>
+                </RadzenLabel>
+            </RadzenStepsItem>
+
+            <RadzenStepsItem Text="Department Info">
+                <RadzenLabel>Phone Number</RadzenLabel>
+                <RadzenTextBox @bind-Value="memberProfile.contactInfo.Phone" />
+                <RadzenLabel>
+                    Are you a member of any department?
+                    <RadzenDropDown class="form-select" @bind="memberProfiles.departmentInfo.IsDepartmentMember" style="margin-bottom: 10px;">
+                        <RadzenDropDownItem value="">-- Select --</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Yes">Yes</RadzenDropDownItem>
+                        <RadzenDropDownItem value="No">No</RadzenDropDownItem>
+                    </RadzenDropDown>
+                </RadzenLabel>
+                <RadzenLabel>
+                    If yes, which department(s)?
+                    <RadzenTextBox type="text" class="form-control" placeholder="Media, Welfare, Evangelism" @bind="memberProfiles.departmentInfo.DepartmentName" style="margin-bottom: 20px;" />
+                </RadzenLabel>
+                <RadzenLabel style="font-weight: bold;">
+                    If No, which department(s) do you want to join?
+                    <f style="font-size: 12px; color: gray; margin-bottom: 5px;">(Welfare, Music, Drama, Organizing, Prayer, Discipleship, Evangelism, Call center, Media)</f>
+
+                    <RadzenDropDown class="form-select" @bind="memberProfiles.departmentInfo.InterestedDepartments" style="margin-bottom: 10px;">
+                        <RadzenDropDownItem value="">-- Select a Department to Join --</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Call center">Call center</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Choir - Music">Choir - Music</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Destiny Stars - Drama">Destiny Stars - Drama</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Evangelism">Evangelism</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Media">Media</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Organizing">Organizing</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Prayer">Prayer</RadzenDropDownItem>
+                        <RadzenDropDownItem value="Welfare">Welfare</RadzenDropDownItem>
+                    </RadzenDropDown>
+                </RadzenLabel>
+            </RadzenStepsItem>
+        </Steps>
+    </RadzenSteps>
+    
+        
+</EditForm>
+</div>
+}
+
+
+@code {
+    public bool isProcessing { get; set; }
+    [SupplyParameterFromForm]
+    private MemberProfile memberProfiles = new MemberProfile()
+    {
+        personalDetails = new PersonalDetails(),
+        contactInfo = new ContactInfo(),
+        emergencyContactInfo = new EmergencyContactInfo(),
+        baptismInfo = new BaptismInfo(),
+        departmentInfo = new DepartmentInfo(),
+        churchBackground = new ChurchBackground()
+    };
+
+    private void CreateMemberProfile()
+    {
+        
+    }
+
+    private void GoBack()
+    {
+        _navigationManager.NavigateTo("/register");
+    }
+    private void GoNext()
+    {
+        _navigationManager.NavigateTo("/register/emergency-contact");
+    }
+} *@
+
+
+
+
+
+
+
+<button @onclick="ToRegistrationForm"></button>
+
+@code {
+    public bool isProcessing { get; set; } = false;
+    private void ToRegistrationForm()
+    {
+        isProcessing = true;
+        _navigationManager.NavigateTo("/register/personal-details");
+    }
+}
